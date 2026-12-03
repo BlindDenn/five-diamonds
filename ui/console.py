@@ -1,6 +1,7 @@
 import os
 import sys
 from models.enums import SessionState
+from utils.text import plural, DAY, REP
 
 class Console:
     def __init__(self):
@@ -14,32 +15,34 @@ class Console:
         },
         SessionState.TODAY_EXIST: {
             "main_message": lambda data: (f"В базу данных внесена запись за сегодня.\n"
-                f"Повторов: {data.reps}. " 
-                f"Непрерывная серия: {data.streak}."),
+                f"{data.reps} {plural(data.reps, REP)}. " 
+                f"Непрерывная серия: {data.streak} {plural(data.streak, DAY)}."),
             "next_session_message": lambda penalty_state: f"Допустим ли пропуск завтра: {Console.format_penalty(penalty_state)}",
-            "next_session_required_reps": lambda required_reps: f"Рекомендуется повторов завтра: {required_reps}"
+            "next_session_required_reps": lambda required_reps: f"\nРекомендуется повторов завтра: {required_reps}"
         }, 
         SessionState.YESTERDAY_EXIST: {
             "main_message": lambda data: (f"В базе данных есть запись за вчера, "
                 f"{Console.humanize_date(data.date)}. \n"
-                f"Повторов: {data.reps}. " 
-                f"Непрерывная серия: {data.streak}."),
+                f"{data.reps} {plural(data.reps, REP)}. " 
+                f"Непрерывная серия: {data.streak} {plural(data.streak, DAY)}."),
             "next_session_message": lambda penalty_state: f"Допустим ли пропуск сегодня: {Console.format_penalty(penalty_state)}",
-            "next_session_required_reps": lambda required_reps: f"Рекомендуется повторов: {required_reps}"
+            "next_session_required_reps": lambda _: ""
+            # "next_session_required_reps": lambda required_reps: f"\nРекомендуется повторов: {required_reps}"
 
         },
         SessionState.MISSING_DAYS: {
             "main_message": lambda data: (f"В базе отсутвуют записи за несколько дней. "
                 f"Последняя запись за {Console.humanize_date(data.date)}. \n"
-                f"Повторов: {data.reps}. "
-                f"Непрерывная серия: {data.streak}."),
+                f"{data.reps} {plural(data.reps, REP)}. "
+                f"Непрерывная серия: {data.streak} {plural(data.streak, DAY)}."),
             "next_session_message": lambda penalty_state: f"Допустим ли пропуск на следующий день: {Console.format_penalty(penalty_state)}",
-            "next_session_required_reps": lambda required_reps: f"Рекомендуется повторов: {required_reps}"
+            "next_session_required_reps": lambda _: ""
+            # "next_session_required_reps": lambda required_reps: f"Рекомендуется повторов: {required_reps}"
         } 
     }
 
     def display (self, state, session, penalty_state, required_reps):
-        template = self._TEMPLATES[state]["main_message"](session) + "\n" + self._TEMPLATES[state]["next_session_message"](penalty_state) + "\n" + self._TEMPLATES[state]["next_session_required_reps"](required_reps)
+        template = self._TEMPLATES[state]["main_message"](session) + "\n" + self._TEMPLATES[state]["next_session_message"](penalty_state) + self._TEMPLATES[state]["next_session_required_reps"](required_reps)
         self.print_hline()
         print(template)
         self.print_hline()
@@ -89,16 +92,35 @@ class Console:
     #     for session in sessions:
     #         print(f"Сессия: {Console.humanize_date(session.date)}, повторов: {session.reps}")
 
-    def get_reps(self, session_date, is_today=False):
+    def get_reps(self, session_date, reps, is_today=False) -> int:
         try:
             today_addon = ", СЕГОДНЯ" if is_today else ""
 
-            prompt_text = f"Введите количество повторов для сессии {Console.humanize_date(session_date)}{today_addon}: "
+            prompt_text = (
+                f"Для сессии {Console.humanize_date(session_date)}{today_addon}, "
+                f"рекомендуется {reps} {plural(reps, REP)}.\n"
+                "Весь объем выполнен?: [Y/n] "
+            )
 
-            reps = int(input(prompt_text))
+
             # self.print_hline
-        except ValueError:    
-            sys.exit("Количество должно быть числом")
+            while True:
+                answer = (input(prompt_text)).strip().lower()
+
+                if answer in ("", "y", "yes", "д", "да"):
+                    # reps остается неизменным - какой пришел в функцию, такой и отдается
+                    break
+                if answer in ("n", "no", "н", "нет", "0"):
+                    reps = 0
+                    break
+
+                if answer.isdigit() and int(answer) == reps:
+                    break
+
+                self.print_hline(),
+                print(Colors.RED, "Введите Y или N", Colors.RESET)
+                self.print_hline(),
+
         except KeyboardInterrupt:
             sys.exit("\nПрограмма прервана пользователем")
         return reps

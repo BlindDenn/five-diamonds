@@ -34,7 +34,7 @@ class Tracker_Manager:
             next_date = self.sessions[-1].date + timedelta(days=1)
             is_today = (next_date == self._today)
 
-            new_sets_reps = self._console.get_reps(next_date, is_today)
+            new_sets_reps = self._console.get_reps(next_date, required_reps, is_today)
             self.add_new_session(next_date, new_sets_reps)
             self.get_current_state()
         else:
