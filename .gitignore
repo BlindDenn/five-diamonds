@@ -1,4 +1,9 @@
-#exersizes.csv
+# local configuration
+config.json
+
+# user data
+exersizes*.csv
+
 __pycache__/
 *.pyc 
 *.pro
