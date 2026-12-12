@@ -4,6 +4,7 @@ import os
 from enum import Enum
 import csv
 from datetime import date, timedelta
+from utils.config import load_config
 from ui.console import Console
 from models.enums import SessionState
 
@@ -87,18 +88,19 @@ class Tracker_Manager:
        
 
 class CSVDataManager:
-    def __init__(self):
+    def __init__(self, csv_filename):
+        self.csv_filename = csv_filename
         self.records = []
         self.load_records()
  
     def load_records(self):
-        with open("exersizes.csv", 'r', newline="", encoding="utf-8") as f:
+        with open(self.csv_filename, 'r', newline="", encoding="utf-8") as f:
             self.reader = csv.DictReader(f)
             for row in self.reader:
                 self.records.append({"date": row["date"], "reps": row["reps"]})
 
     def write_record(self, record: dict):
-        with open("exersizes.csv", "a", newline="", encoding="UTF-8") as f:
+        with open(self.csv_filename, "a", newline="", encoding="UTF-8") as f:
             fieldnames = ["date", "reps"]
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writerow(record)
@@ -217,7 +219,12 @@ class RepsRules:
     
 
 def main():
-    csv_data_manager = CSVDataManager()
+
+    config = load_config()
+
+    db_filename = config["dataFile"]
+
+    csv_data_manager = CSVDataManager(db_filename)
     console = Console()
     tracker_manager = Tracker_Manager(csv_data_manager, console)
 
