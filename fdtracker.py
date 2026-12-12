@@ -1,6 +1,6 @@
 import sys
 # TODO: remove absolete imports enum and os
-import os
+from pathlib import Path
 from enum import Enum
 import csv
 from datetime import date, timedelta
@@ -222,7 +222,7 @@ def main():
 
     config = load_config()
 
-    db_filename = config["dataFile"]
+    db_filename = Path(config["dataFolder"]) / config["dataFile"]
 
     csv_data_manager = CSVDataManager(db_filename)
     console = Console()
