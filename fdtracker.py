@@ -219,14 +219,20 @@ class RepsRules:
     
 
 def main():
+    try:
+        config = load_config()
 
-    config = load_config()
+        db_filename = Path(config["dataFolder"]) / config["dataFile"]
 
-    db_filename = Path(config["dataFolder"]) / config["dataFile"]
+        csv_data_manager = CSVDataManager(db_filename)
+        console = Console()
+        tracker_manager = Tracker_Manager(csv_data_manager, console)
 
-    csv_data_manager = CSVDataManager(db_filename)
-    console = Console()
-    tracker_manager = Tracker_Manager(csv_data_manager, console)
+    except FileNotFoundError as e:
+        print()
+        print("Не удалось открыть базу данных.")
+        print(e)
+        return  
 
 if __name__ == "__main__":
     main()
