@@ -221,6 +221,5 @@ def main():
     console = Console()
     tracker_manager = Tracker_Manager(csv_data_manager, console)
 
-
 if __name__ == "__main__":
     main()
